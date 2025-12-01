@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import 'package:get/get.dart';
-import 'package:mynotes/services/auth_service.dart';
 
 import '../controllers/login_controller.dart';
 
@@ -115,25 +114,9 @@ class LoginView extends GetView<LoginController> {
   }
 }
 
-class _LoginForm extends StatefulWidget {
+class _LoginForm extends GetView<LoginController> {
   const _LoginForm({required this.primaryBlue});
   final Color primaryBlue;
-
-  @override
-  State<_LoginForm> createState() => _LoginFormState();
-}
-
-class _LoginFormState extends State<_LoginForm> {
-  bool obscure = true;
-  final TextEditingController _emailController = TextEditingController();
-  final TextEditingController _passwordController = TextEditingController();
-
-  @override
-  void dispose() {
-    _emailController.dispose();
-    _passwordController.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -161,14 +144,11 @@ class _LoginFormState extends State<_LoginForm> {
         const SizedBox(height: 20),
         Text(
           'Username/Email',
-          style: TextStyle(
-            color: widget.primaryBlue,
-            fontWeight: FontWeight.w700,
-          ),
+          style: TextStyle(color: primaryBlue, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 8),
         TextField(
-          controller: _emailController,
+          controller: controller.emailController,
           keyboardType: TextInputType.emailAddress,
           decoration: InputDecoration(
             hintText: 'Masukkan alamat email',
@@ -182,30 +162,31 @@ class _LoginFormState extends State<_LoginForm> {
         const SizedBox(height: 18),
         Text(
           'Kata Sandi',
-          style: TextStyle(
-            color: widget.primaryBlue,
-            fontWeight: FontWeight.w700,
-          ),
+          style: TextStyle(color: primaryBlue, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 8),
-        TextField(
-          controller: _passwordController,
-          obscureText: obscure,
-          decoration: InputDecoration(
-            hintText: 'Masukkan kata sandi',
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 14,
-              vertical: 14,
-            ),
-            suffixIcon: IconButton(
-              icon: Icon(
-                obscure
-                    ? Icons.visibility_off_outlined
-                    : Icons.visibility_outlined,
+        Obx(
+          () => TextField(
+            controller: controller.passwordController,
+            obscureText: controller.obscurePassword.value,
+            decoration: InputDecoration(
+              hintText: 'Masukkan kata sandi',
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 14,
               ),
-              onPressed: () => setState(() => obscure = !obscure),
+              suffixIcon: IconButton(
+                icon: Icon(
+                  controller.obscurePassword.value
+                      ? Icons.visibility_off_outlined
+                      : Icons.visibility_outlined,
+                ),
+                onPressed: controller.togglePasswordVisibility,
+              ),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
             ),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
           ),
         ),
         const SizedBox(height: 10),
@@ -221,47 +202,41 @@ class _LoginFormState extends State<_LoginForm> {
           ),
         ),
         const SizedBox(height: 6),
-        // Login button with specified drop shadow x=0 y=2 blur=2
-        Container(
-          decoration: const BoxDecoration(
-            boxShadow: [
-              BoxShadow(
-                color: Color(0x33000000), // 20% black
-                offset: Offset(0, 2),
-                blurRadius: 2,
-              ),
-            ],
-          ),
-          child: ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: widget.primaryBlue,
-              foregroundColor: Colors.white,
-              elevation: 0,
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-              ),
+        Obx(
+          () => Container(
+            decoration: const BoxDecoration(
+              boxShadow: [
+                BoxShadow(
+                  color: Color(0x33000000),
+                  offset: Offset(0, 2),
+                  blurRadius: 2,
+                ),
+              ],
             ),
-            onPressed: () async {
-              final email = _emailController.text.trim();
-              final password = _passwordController.text.trim();
-              if (email.isNotEmpty && password.isNotEmpty) {
-                await AuthService().login(email, password, context);
-              } else {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    backgroundColor: Colors.red,
-                    content: Text(
-                      'Mohon isi email dan password',
-                      style: TextStyle(color: Colors.white),
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: primaryBlue,
+                foregroundColor: Colors.white,
+                elevation: 0,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+              onPressed: controller.isLoading.value ? null : controller.login,
+              child: controller.isLoading.value
+                  ? const SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(
+                        color: Colors.white,
+                        strokeWidth: 2,
+                      ),
+                    )
+                  : const Text(
+                      'Login',
+                      style: TextStyle(fontWeight: FontWeight.w700),
                     ),
-                  ),
-                );
-              }
-            },
-            child: const Text(
-              'Login',
-              style: TextStyle(fontWeight: FontWeight.w700),
             ),
           ),
         ),

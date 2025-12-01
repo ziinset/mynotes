@@ -112,16 +112,9 @@ class RegisterView extends GetView<RegisterController> {
   }
 }
 
-class _RegisterForm extends StatefulWidget {
+class _RegisterForm extends GetView<RegisterController> {
   const _RegisterForm({required this.primaryBlue});
   final Color primaryBlue;
-
-  @override
-  State<_RegisterForm> createState() => _RegisterFormState();
-}
-
-class _RegisterFormState extends State<_RegisterForm> {
-  bool obscure = true;
 
   @override
   Widget build(BuildContext context) {
@@ -147,14 +140,29 @@ class _RegisterFormState extends State<_RegisterForm> {
         ),
         const SizedBox(height: 20),
         Text(
-          'Username/Email',
-          style: TextStyle(
-            color: widget.primaryBlue,
-            fontWeight: FontWeight.w700,
-          ),
+          'Nama (Opsional)',
+          style: TextStyle(color: primaryBlue, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 8),
         TextField(
+          controller: controller.nameController,
+          decoration: InputDecoration(
+            hintText: 'Masukkan nama',
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 14,
+            ),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+          ),
+        ),
+        const SizedBox(height: 18),
+        Text(
+          'Email',
+          style: TextStyle(color: primaryBlue, fontWeight: FontWeight.w700),
+        ),
+        const SizedBox(height: 8),
+        TextField(
+          controller: controller.emailController,
           keyboardType: TextInputType.emailAddress,
           decoration: InputDecoration(
             hintText: 'Masukkan alamat email',
@@ -168,74 +176,101 @@ class _RegisterFormState extends State<_RegisterForm> {
         const SizedBox(height: 18),
         Text(
           'Kata Sandi',
-          style: TextStyle(
-            color: widget.primaryBlue,
-            fontWeight: FontWeight.w700,
-          ),
+          style: TextStyle(color: primaryBlue, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 8),
-        TextField(
-          obscureText: obscure,
-          decoration: InputDecoration(
-            hintText: 'Minimal 8 Karakter',
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 14,
-              vertical: 14,
-            ),
-            suffixIcon: IconButton(
-              icon: Icon(
-                obscure
-                    ? Icons.visibility_off_outlined
-                    : Icons.visibility_outlined,
+        Obx(
+          () => TextField(
+            controller: controller.passwordController,
+            obscureText: controller.obscurePassword.value,
+            decoration: InputDecoration(
+              hintText: 'Minimal 8 Karakter',
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 14,
               ),
-              onPressed: () => setState(() => obscure = !obscure),
+              suffixIcon: IconButton(
+                icon: Icon(
+                  controller.obscurePassword.value
+                      ? Icons.visibility_off_outlined
+                      : Icons.visibility_outlined,
+                ),
+                onPressed: controller.togglePasswordVisibility,
+              ),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
             ),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
           ),
         ),
         const SizedBox(height: 18),
         Text(
           'Konfirmasi Kata Sandi',
-          style: TextStyle(
-            color: widget.primaryBlue,
-            fontWeight: FontWeight.w700,
-          ),
+          style: TextStyle(color: primaryBlue, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 8),
-        const TextField(
-          decoration: InputDecoration(
-            hintText: 'Ulangi Kata Sandi',
-            contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.all(Radius.circular(12)),
+        Obx(
+          () => TextField(
+            controller: controller.confirmPasswordController,
+            obscureText: controller.obscureConfirmPassword.value,
+            decoration: InputDecoration(
+              hintText: 'Ulangi Kata Sandi',
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 14,
+              ),
+              suffixIcon: IconButton(
+                icon: Icon(
+                  controller.obscureConfirmPassword.value
+                      ? Icons.visibility_off_outlined
+                      : Icons.visibility_outlined,
+                ),
+                onPressed: controller.toggleConfirmPasswordVisibility,
+              ),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.all(Radius.circular(12)),
+              ),
             ),
           ),
         ),
         const SizedBox(height: 12),
-        Container(
-          decoration: const BoxDecoration(
-            boxShadow: [
-              BoxShadow(
-                color: Color(0x33000000),
-                offset: Offset(0, 2),
-                blurRadius: 2,
-              ),
-            ],
-          ),
-          child: ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: widget.primaryBlue,
-              foregroundColor: Colors.white,
-              elevation: 0,
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-              ),
+        Obx(
+          () => Container(
+            decoration: const BoxDecoration(
+              boxShadow: [
+                BoxShadow(
+                  color: Color(0x33000000),
+                  offset: Offset(0, 2),
+                  blurRadius: 2,
+                ),
+              ],
             ),
-            onPressed: () => Get.offNamed('/login'),
-            child: const Text(
-              'Register',
-              style: TextStyle(fontWeight: FontWeight.w700),
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: primaryBlue,
+                foregroundColor: Colors.white,
+                elevation: 0,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+              onPressed: controller.isLoading.value
+                  ? null
+                  : controller.register,
+              child: controller.isLoading.value
+                  ? const SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(
+                        color: Colors.white,
+                        strokeWidth: 2,
+                      ),
+                    )
+                  : const Text(
+                      'Register',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
             ),
           ),
         ),

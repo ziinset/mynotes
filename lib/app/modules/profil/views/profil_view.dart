@@ -125,22 +125,28 @@ class ProfilView extends GetView<ProfilController> {
                           ),
                           const SizedBox(height: 16),
                           // User Name
-                          const Text(
-                            'Goldai Tidur',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 20,
-                              fontWeight: FontWeight.w800,
+                          Obx(
+                            () => Text(
+                              controller.userName.value.isEmpty
+                                  ? 'User'
+                                  : controller.userName.value,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 20,
+                                fontWeight: FontWeight.w800,
+                              ),
                             ),
                           ),
                           const SizedBox(height: 6),
                           // Email
-                          const Text(
-                            'goldaibangun21@gmail.com',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w400,
+                          Obx(
+                            () => Text(
+                              controller.userEmail.value,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w400,
+                              ),
                             ),
                           ),
                           const SizedBox(height: 24),
@@ -240,13 +246,86 @@ class ProfilView extends GetView<ProfilController> {
                             onTap: () => Get.toNamed(Routes.UBAH_PASSWORD),
                           ),
                           const SizedBox(height: 16),
-                          _buildAccountItem(
-                            icon: Icons.email_outlined,
-                            title: 'Email',
-                            subtitle: 'goldaibangun21@gmail.com',
-                            onTap: () => Get.toNamed(Routes.EDIT_EMAIL),
+                          Obx(
+                            () => _buildAccountItem(
+                              icon: Icons.email_outlined,
+                              title: 'Email',
+                              subtitle: controller.userEmail.value,
+                              onTap: () => Get.toNamed(Routes.EDIT_EMAIL),
+                            ),
                           ),
                         ],
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    // Logout Button
+                    Obx(
+                      () => Container(
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.1),
+                              offset: const Offset(0, 2),
+                              blurRadius: 4,
+                            ),
+                          ],
+                        ),
+                        child: ElevatedButton.icon(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.red,
+                            foregroundColor: Colors.white,
+                            elevation: 0,
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ),
+                          onPressed: controller.isLoading.value
+                              ? null
+                              : () {
+                                  Get.dialog(
+                                    AlertDialog(
+                                      title: const Text('Logout'),
+                                      content: const Text(
+                                        'Apakah kamu yakin ingin logout?',
+                                      ),
+                                      actions: [
+                                        TextButton(
+                                          onPressed: () => Get.back(),
+                                          child: const Text('Batal'),
+                                        ),
+                                        TextButton(
+                                          onPressed: () {
+                                            Get.back();
+                                            controller.logout();
+                                          },
+                                          child: const Text(
+                                            'Logout',
+                                            style: TextStyle(color: Colors.red),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                },
+                          icon: controller.isLoading.value
+                              ? const SizedBox(
+                                  height: 20,
+                                  width: 20,
+                                  child: CircularProgressIndicator(
+                                    color: Colors.white,
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : const Icon(Icons.logout),
+                          label: Text(
+                            controller.isLoading.value
+                                ? 'Loading...'
+                                : 'Logout',
+                            style: const TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                        ),
                       ),
                     ),
                     const SizedBox(height: 20),
